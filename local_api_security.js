@@ -6,8 +6,8 @@
   window.fetch = async function(input, options) {
     const url = new URL(input instanceof Request ? input.url : input, location.href);
     const method = String(options?.method || (input instanceof Request ? input.method : 'GET')).toUpperCase();
-    const protectedRead = ['/api/tag-report', '/api/tag-stock', '/api/key-receipt-scans', '/api/key-receipt-scan-file'].includes(url.pathname);
-    if (url.origin !== location.origin || !url.pathname.startsWith('/api/') || (['GET', 'HEAD', 'OPTIONS'].includes(method) && !protectedRead)) {
+    // Alla lokala /api-anrop (även läsningar) skickar sessionstoken; bara själva token-hämtningen är öppen.
+    if (url.origin !== location.origin || !url.pathname.startsWith('/api/') || url.pathname === '/api/session-token') {
       return originalFetch(input, options);
     }
     session ||= originalFetch('/api/session-token', { cache: 'no-store' }).then(async response => {
